@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101310">
-  <meta name="description" content="Mira SaraNoet en vivo en Kick y Twitch.">
+  <meta name="description" content="Mira SaraNoet en vivo en Kick y Patreon.">
   <title>SaraNoet</title>
 
   <style>
@@ -160,7 +160,7 @@
       background: #17101d;
     }
 
-    .odysee-placeholder {
+    .patreon-panel {
       aspect-ratio: 16 / 9;
       display: flex;
       flex-direction: column;
@@ -179,7 +179,7 @@
       color: #f7a928;
     }
 
-    .odysee-placeholder p {
+    .patreon-panel p {
       max-width: 340px;
       margin: 0;
       color: var(--muted);
@@ -220,7 +220,7 @@
         gap: 24px;
       }
 
-      /* TWITCH PRIMERO */
+      /* PATREON PRIMERO */
       .column:nth-child(2) {
         order: 1;
       }
@@ -232,13 +232,13 @@
         flex-direction: column;
       }
 
-      /* TWITCH: STREAM Y CHAT JUNTOS ARRIBA */
+      /* PATREON: STREAM Y CHAT JUNTOS ARRIBA */
       .column:nth-child(2) {
         display: flex;
         flex-direction: column;
       }
 
-      /* KICK DEBAJO DE TWITCH */
+      /* KICK DEBAJO DE PATREON */
       .column:nth-child(1) {
         display: flex;
         flex-direction: column;
@@ -413,64 +413,33 @@
 
       </div>
 
-      <!-- COLUMNA TWITCH -->
+      <!-- COLUMNA PATREON -->
       <div class="column">
 
         <div class="section-head">
-          <h2>TWITCH</h2>
+          <h2>PATREON</h2>
           <span class="platform">SARANOET</span>
         </div>
 
         <div class="card">
-          <iframe
-            class="player"
-            src="https://player.twitch.tv/?channel=sarainoet&parent=live.saranoet.stream&muted=true"
-            title="Reproductor de Twitch de SaraNoet"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen
-            loading="lazy">
-          </iframe>
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- CHAT UNIFICADO: MENSAJES RECIBIDOS DE TWITCH Y KICK -->
-    <section class="card unified-chat" aria-label="Chat unificado de Twitch y Kick">
-      <div class="chat-title">
-        <span>CHAT UNIFICADO</span>
-        <span>TWITCH + KICK</span>
-      </div>
-      <div id="unified-messages" class="unified-messages" aria-live="polite">
-        <div class="unified-message">Cargando mensajes...</div>
-      </div>
-      <div id="unified-status" class="unified-status">Actualizando automáticamente</div>
-      <div class="visitor-send">
-        
-        <div class="connect-row">
-          <button class="connect-btn twitch" id="connect-twitch" type="button">Conectar con Twitch</button>
-          <button class="connect-btn kick" id="connect-kick" type="button">Conectar con Kick</button>
-          <button class="connect-btn" id="disconnect-platform" type="button" hidden style="grid-column:1 / -1">Desconectar cuenta</button>
-        </div>
-        <label for="visitor-message">Tu mensaje</label>
-        <div class="composer-tools"><button class="emote-toggle" id="emote-toggle" type="button" aria-expanded="false" aria-label="Abrir emotes">😊</button><span class="emote-help">Elige emotes de la plataforma a la que te conectaste.</span></div>
-        <div class="emote-picker" id="emote-picker">
-          <div class="emote-tabs">
-            <button class="emote-tab active" type="button" data-emote-platform="twitch">Twitch</button>
-            <button class="emote-tab" type="button" data-emote-platform="kick">Kick</button>
+          <div class="patreon-panel">
+            <a class="channel-link" href="https://www.patreon.com/Sara_no3/events/177091973" target="_blank" rel="noopener noreferrer">Ver el directo en Patreon ↗</a>
           </div>
-          <p class="emote-help" id="emote-help">Emotes globales de Twitch. La plataforma valida cuáles puedes usar.</p>
-          <div class="emote-grid" id="emote-grid"></div>
         </div>
-        <textarea id="visitor-message" maxlength="500" placeholder="Conecta Twitch o Kick para escribir..."></textarea>
-        <button class="send-btn" id="send-visitor-message" type="button">Chat</button>
-        <div id="visitor-send-status" class="unified-status" role="status">Conecta una cuenta para participar.</div>
+
       </div>
+
     </section>
 
+
+
+    <section class="card unified-chat" aria-label="Chat de Kick">
+      <div class="chat-title">
+        <span>CHAT DE KICK</span>
+        <a href="https://kick.com/saranoet" target="_blank" rel="noopener noreferrer" style="color:inherit">Entrar y chatear en Kick ↗</a>
+      </div>
+      <iframe class="chat-frame" src="https://kick.com/popout/saranoet/chat" title="Chat oficial de SaraNoet en Kick"></iframe>
+    </section>
     <footer>
       SaraNoet
     </footer>
@@ -479,274 +448,7 @@
 
 
 
-  <script>
-    (() => {
-      const list = document.getElementById("unified-messages");
-      const status = document.getElementById("unified-status");
-      let newestSignature = "";
 
-      function addMessage(message) {
-        const row = document.createElement("div");
-        row.className = "unified-message";
-
-        const platform = document.createElement("span");
-        platform.className = "platform-tag " + (message.platform === "twitch" ? "twitch" : "kick");
-        platform.textContent = "";
-        const platformLogo = document.createElement("img");
-        platformLogo.src = message.platform === "twitch"
-          ? "https://cdn.simpleicons.org/twitch/9146FF"
-          : "https://cdn.simpleicons.org/kick/53FC18";
-        platformLogo.alt = message.platform === "twitch" ? "Twitch" : "Kick";
-        platformLogo.title = platformLogo.alt;
-        platformLogo.width = 15;
-        platformLogo.height = 15;
-        platformLogo.style.cssText = "display:block;width:15px;height:15px;object-fit:contain";
-        platform.appendChild(platformLogo);
-
-        const username = document.createElement("span");
-        username.className = "username";
-        username.textContent = message.username || "Usuario";
-
-        const content = document.createElement("span");
-        content.className = "message-content";
-        renderMessageContent(content, message);
-
-        const time = document.createElement("span");
-        time.className = "time";
-        const date = new Date(message.sent_at);
-        time.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
-
-        row.append(platform, username, content, time);
-        return row;
-      }
-
-      function appendEmote(container, platform, id, alt) {
-        const image = document.createElement("img");
-        image.className = "chat-emote";
-        image.alt = alt || "emote";
-        image.title = alt || "emote";
-        image.loading = "lazy";
-        image.decoding = "async";
-        image.src = platform === "twitch"
-          ? "https://static-cdn.jtvnw.net/emoticons/v2/" + encodeURIComponent(id) + "/default/dark/2.0"
-          : "https://files.kick.com/emotes/" + encodeURIComponent(id) + "/fullsize";
-        image.onerror = () => {
-          const fallback = document.createTextNode(alt || "");
-          image.replaceWith(fallback);
-        };
-        container.appendChild(image);
-      }
-
-      function renderMessageContent(container, message) {
-        const text = String(message.content || "");
-        const emotes = Array.isArray(message.emotes) ? message.emotes : [];
-        if (message.platform === "twitch" && emotes.length) {
-          emotes.forEach((fragment) => {
-            if (fragment.type === "emote" && fragment.id) {
-              appendEmote(container, "twitch", fragment.id, fragment.text);
-            } else if (fragment.text) {
-              container.appendChild(document.createTextNode(fragment.text));
-            }
-          });
-          return;
-        }
-        if (message.platform === "kick" && emotes.length) {
-          const positions = emotes.flatMap((emote) => (emote.positions || []).map((position) => ({
-            id: emote.id, start: position.start, end: position.end
-          }))).filter((item) => item.id && Number.isInteger(item.start) && Number.isInteger(item.end))
-            .sort((a, b) => a.start - b.start);
-          let cursor = 0;
-          positions.forEach((item) => {
-            if (item.start < cursor || item.start >= text.length) return;
-            container.appendChild(document.createTextNode(text.slice(cursor, item.start)));
-            appendEmote(container, "kick", item.id, text.slice(item.start, item.end + 1));
-            cursor = Math.min(text.length, item.end + 1);
-          });
-          container.appendChild(document.createTextNode(text.slice(cursor)));
-          return;
-        }
-        container.textContent = text;
-      }
-
-      function updateConnection(connection) {
-        const twitchButton = document.getElementById("connect-twitch");
-        const kickButton = document.getElementById("connect-kick");
-        const disconnectButton = document.getElementById("disconnect-platform");
-        if (!twitchButton || !kickButton) return;
-        twitchButton.disabled = false;
-        kickButton.disabled = false;
-        twitchButton.textContent = "Conectar con Twitch";
-        kickButton.textContent = "Conectar con Kick";
-        if (disconnectButton) disconnectButton.hidden = !connection;
-        if (!connection) return;
-        if (connection.platform === "twitch") {
-          twitchButton.textContent = "✓ Conectado: @" + (connection.username || "Twitch");
-          kickButton.textContent = "Ya conectaste Twitch";
-          kickButton.disabled = true;
-        } else if (connection.platform === "kick") {
-          kickButton.textContent = "✓ Conectado: @" + (connection.username || "Kick");
-          twitchButton.textContent = "Ya conectaste Kick";
-          twitchButton.disabled = true;
-        }
-      }
-
-      async function loadMessages() {
-        try {
-          const response = await fetch("/api/chat/messages", { cache: "no-store", credentials: "same-origin" });
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const result = await response.json();
-          const messages = Array.isArray(result.messages) ? result.messages : [];
-          updateConnection(result.connection || null);
-          const incomingEmotes = result.emotes || {};
-          const nextEmoteSignature = JSON.stringify(incomingEmotes);
-          if (nextEmoteSignature !== emoteSignature) {
-            emoteSets = {
-              twitch: Array.isArray(incomingEmotes.twitch) ? incomingEmotes.twitch : [],
-              kick: Array.isArray(incomingEmotes.kick) ? incomingEmotes.kick : []
-            };
-            emoteSignature = nextEmoteSignature;
-            renderEmotePicker();
-          }
-          const signature = messages.map(m => m.id).join("|");
-          if (signature !== newestSignature) {
-            const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
-            list.replaceChildren();
-            messages.forEach(message => list.appendChild(addMessage(message)));
-            if (wasNearBottom) list.scrollTop = list.scrollHeight;
-            newestSignature = signature;
-          }
-          if (!messages.length) {
-            list.textContent = "Todavía no hay mensajes. ¡Escribe en Twitch o Kick!";
-          }
-          status.textContent = "Conectado · " + messages.length + " mensajes recientes";
-        } catch (error) {
-          status.textContent = "No se pudieron cargar los mensajes. Reintentando...";
-        }
-      }
-
-      loadMessages();
-      setInterval(loadMessages, 5000);
-
-      const connectTwitch = document.getElementById("connect-twitch");
-      const connectKick = document.getElementById("connect-kick");
-      const messageInput = document.getElementById("visitor-message");
-      const sendButton = document.getElementById("send-visitor-message");
-      const sendStatus = document.getElementById("visitor-send-status");
-      const disconnectButton = document.getElementById("disconnect-platform");
-      const emoteToggle = document.getElementById("emote-toggle");
-      const emotePicker = document.getElementById("emote-picker");
-      const emoteGrid = document.getElementById("emote-grid");
-      const emoteHelp = document.getElementById("emote-help");
-      const emoteTabs = Array.from(document.querySelectorAll("[data-emote-platform]"));
-      let emoteSets = { twitch: [], kick: [] };
-      let emoteSignature = "";
-      let activeEmotePlatform = "twitch";
-
-      function renderEmotePicker() {
-        emoteGrid.replaceChildren();
-        emoteTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.emotePlatform === activeEmotePlatform));
-        emoteHelp.textContent = activeEmotePlatform === "twitch"
-          ? "Emotes globales y del canal de Twitch. La plataforma valida cuáles puede usar tu cuenta."
-          : "Emotes globales nativos de Kick. Solo se mostrarán los emotes oficiales que Kick devuelva.";
-        const emotes = emoteSets[activeEmotePlatform] || [];
-        if (!emotes.length) {
-          const empty = document.createElement("span");
-          empty.className = "emote-help";
-          empty.textContent = "Cargando emotes o no hay emotes disponibles.";
-          emoteGrid.appendChild(empty);
-        }
-        emotes.forEach(emote => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "emote-choice";
-          button.title = "Insertar " + emote.name;
-          const image = document.createElement("img");
-          image.src = emote.url;
-          image.alt = emote.name;
-          image.loading = "lazy";
-          image.decoding = "async";
-          image.style.cssText = "width:auto;height:30px;max-width:76px;object-fit:contain;vertical-align:middle";
-          image.onerror = () => { image.replaceWith(document.createTextNode(emote.name)); };
-          button.appendChild(image);
-          button.addEventListener("click", () => {
-            const start = messageInput.selectionStart ?? messageInput.value.length;
-            const end = messageInput.selectionEnd ?? messageInput.value.length;
-            const code = emote.name;
-            const insertion = (start > 0 && !/\\s$/.test(messageInput.value.slice(0, start)) ? " " : "") + code + " ";
-            messageInput.setRangeText(insertion, start, end, "end");
-            messageInput.focus();
-          });
-          emoteGrid.appendChild(button);
-        });
-      }
-
-      emoteToggle.addEventListener("click", () => {
-        const open = emotePicker.classList.toggle("open");
-        emoteToggle.setAttribute("aria-expanded", String(open));
-      });
-      emoteTabs.forEach(tab => tab.addEventListener("click", () => {
-        activeEmotePlatform = tab.dataset.emotePlatform;
-        renderEmotePicker();
-      }));
-      renderEmotePicker();
-
-      connectTwitch.addEventListener("click", () => {
-        window.location.href = "/api/visitor/auth/twitch";
-      });
-      connectKick.addEventListener("click", () => {
-        window.location.href = "/api/visitor/auth/kick";
-      });
-
-      disconnectButton.addEventListener("click", async () => {
-        disconnectButton.disabled = true;
-        sendStatus.textContent = "Desconectando cuenta...";
-        try {
-          const response = await fetch("/api/chat/messages", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ action: "disconnect" })
-          });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo desconectar.");
-          updateConnection(null);
-          sendStatus.textContent = "Cuenta desconectada. Ahora puedes conectar Twitch o Kick.";
-          await loadMessages();
-        } catch (error) {
-          sendStatus.textContent = error.message || "No se pudo desconectar la cuenta.";
-        } finally {
-          disconnectButton.disabled = false;
-        }
-      });
-
-      sendButton.addEventListener("click", async () => {
-        const message = messageInput.value.trim();
-        if (!message) {
-          sendStatus.textContent = "Escribe un mensaje antes de enviarlo.";
-          return;
-        }
-        sendButton.disabled = true;
-        sendStatus.textContent = "Enviando mensaje...";
-        try {
-          const response = await fetch("/api/chat/messages", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ message })
-          });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo enviar el mensaje.");
-          messageInput.value = "";
-          sendStatus.textContent = "¡Mensaje enviado a " + (result.platform === "twitch" ? "Twitch" : "Kick") + " como @" + (result.username || "tu usuario") + "!";
-          loadMessages();
-        } catch (error) {
-          sendStatus.textContent = error.message || "No se pudo enviar. Conecta tu cuenta e inténtalo otra vez.";
-        } finally {
-          sendButton.disabled = false;
-        }
-      });
-    })();
-  </script>
 
 </body>
 </html>
